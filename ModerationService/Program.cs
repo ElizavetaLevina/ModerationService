@@ -20,6 +20,7 @@ namespace ModerationService
 			ConfigureServicesLogger.ConfigureServices(builder);
 			ConfigureServicesLogic.ConfigureServices(builder.Services, config);
             ConfigureServicesRabbitMQ.ConfigureServices(builder.Services, config);
+            ConfigureServicesKafka.ConfigureServices(builder.Services, config);
             ConfigureServicesFilter.ConfigureServices();
 
             var app = builder.Build();

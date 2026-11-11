@@ -1,0 +1,1 @@
+alter table comment_moderation_results add column message_id uuid not null unique;

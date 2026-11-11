@@ -4,9 +4,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace ModerationService.Common.DTO
 {
 	/// <summary>
-	/// DTO для передачи данных о результате модерации
+	/// DTO для передачи данных о результате модерации постов
 	/// </summary>
-	public class ModerationResultDTO
+	public class PostModerationResultDTO
     {
 		/// <summary>
 		/// Уникальный идентификатор
@@ -24,7 +24,7 @@ namespace ModerationService.Common.DTO
 		/// Статус модерации
 		/// </summary>
 		[Column("status")]
-		public StatusModerationEnum Status { get; set; }
+		public ModerationStatusEnum Status { get; set; }
 
 		/// <summary>
 		/// Причина отклонения

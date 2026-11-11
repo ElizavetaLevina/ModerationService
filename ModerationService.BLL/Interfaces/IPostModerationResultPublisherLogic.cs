@@ -3,7 +3,7 @@
 	/// <summary>
 	/// Логика публикации резлуьтатов модерации
 	/// </summary>
-	public interface IModerationResultPublisherLogic
+	public interface IPostModerationResultPublisherLogic
 	{
 		/// <summary>
 		/// Отправка резлуьтатов модерации и их удаление

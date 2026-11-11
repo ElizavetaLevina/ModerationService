@@ -1,6 +1,6 @@
 namespace ModerationService.BLL.Interfaces
 {
-	public interface IProcessedMessageLogic
+	public interface IPostProcessedMessageLogic
 	{
 		/// <summary>
 		/// Сохранение сообщения

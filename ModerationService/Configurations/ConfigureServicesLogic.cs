@@ -4,6 +4,7 @@ using ModerationService.DAL.Repositories;
 using ModerationService.DAL.UnitOfWork;
 using ModerationService.HostedServices;
 using ModerationService.Options;
+using CommentModerationConsumerLogic = ModerationService.BLL.Logics.CommentModerationConsumerLogic;
 
 namespace ModerationService.Configurations
 {
@@ -19,22 +20,31 @@ namespace ModerationService.Configurations
         /// <param name="configuration">Конфигурация приложения</param>
 		public static void ConfigureServices(IServiceCollection services, ConfigurationManager configuration)
 		{
-			services.AddHostedService<ModerationResultPublisherService>();
+            services.AddHttpClient(); 
+            
+            //Фоновые сервисы
+			services.AddHostedService<PostModerationResultPublisherService>();
+            services.AddHostedService<ProcessedMessagesCleanupService>();
+            services.AddHostedService<ErrorQueueMonitorService>();
+            services.AddHostedService<ModerationConsumerService>();
 
 			// Репозитории
-			services.AddScoped<IModerationResultsRepository, ModerationResultsRepository>();
-			services.AddScoped<IProcessedMessageRepository, ProcessedMessageRepository>();
+			services.AddScoped<IPostModerationResultsRepository, PostModerationResultsRepository>();
+			services.AddScoped<IPostProcessedMessageRepository, PostProcessedMessageRepository>();
+            services.AddScoped<ICommentModerationResultsRepository, CommentModerationResultsRepository>();
 			services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 			// Бизнес-логика
-			services.AddScoped<IModerationResultPublisherLogic, ModerationResultPublisherLogic>();
+			services.AddScoped<IPostModerationResultPublisherLogic, PostModerationResultPublisherLogic>();
 			services.AddScoped<IModerationLogic, ModerationLogic>();
-			services.AddScoped<IProcessedMessageLogic, ProcessedMessageLogic>();
-            
+			services.AddScoped<IPostProcessedMessageLogic, PostProcessedMessageLogic>();
+            services.AddScoped<ICommentModerationConsumerLogic, CommentModerationConsumerLogic>();
+
             // Options
-            services.Configure<ModerationResultPublisherOptions>(configuration.GetSection(ModerationResultPublisherOptions.SectionName));
+            services.Configure<PostModerationResultPublisherOptions>(configuration.GetSection(PostModerationResultPublisherOptions.SectionName));
             services.Configure<ProcessedMessagesCleanupOptions>(configuration.GetSection(ProcessedMessagesCleanupOptions.SectionName));
             services.Configure<ErrorQueueMonitorOptions>(configuration.GetSection(ErrorQueueMonitorOptions.SectionName));
+            services.Configure<TopicsOptions>(configuration.GetSection(TopicsOptions.SectionName));
 		}
 	}
 }

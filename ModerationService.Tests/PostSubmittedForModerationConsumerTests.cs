@@ -11,21 +11,21 @@ namespace ModerationService.Tests
 {
 	public class PostSubmittedForModerationConsumerTests
 	{
-		private readonly Mock<IModerationResultsRepository> _moderationRepository;
+		private readonly Mock<IPostModerationResultsRepository> _moderationRepository;
 		private readonly Mock<IModerationLogic> _moderationLogic;
 		private readonly Mock<ConsumeContext<PostSubmittedForModeration>> _consumeContext;
 		private readonly Mock<IUnitOfWork> _unitOfWork;
-		private readonly Mock<IProcessedMessageLogic> _messageLogic;
+		private readonly Mock<IPostProcessedMessageLogic> _messageLogic;
 		private readonly Mock <ILogger<PostSubmittedForModerationConsumer>> _logger;
 		private readonly PostSubmittedForModerationConsumer consumer;
 
 		public PostSubmittedForModerationConsumerTests()
 		{
-			_moderationRepository = new Mock<IModerationResultsRepository>();
+			_moderationRepository = new Mock<IPostModerationResultsRepository>();
 			_moderationLogic = new Mock<IModerationLogic>();
 			_consumeContext = new Mock<ConsumeContext<PostSubmittedForModeration>>();
 			_unitOfWork = new Mock<IUnitOfWork>();
-			_messageLogic = new Mock<IProcessedMessageLogic>();
+			_messageLogic = new Mock<IPostProcessedMessageLogic>();
 			_logger = new Mock<ILogger<PostSubmittedForModerationConsumer>>();
 			consumer = new PostSubmittedForModerationConsumer(_moderationRepository.Object, _moderationLogic.Object, _unitOfWork.Object, _messageLogic.Object, _logger.Object);
 		}
@@ -42,7 +42,7 @@ namespace ModerationService.Tests
 			};
 
             _messageLogic.Setup(c => c.HasMessage(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
-			_moderationLogic.Setup(c => c.IsApproved(message.Title, message.TextPost)).Returns(true);
+			_moderationLogic.Setup(c => c.IsPostApproved(message.Title, message.TextPost)).Returns(true);
 			_consumeContext.Setup(c => c.Message).Returns(message);
 			_consumeContext.Setup(c => c.MessageId).Returns(messageId);
 			_unitOfWork.Setup(c => c.BeginTransactionAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
@@ -52,9 +52,9 @@ namespace ModerationService.Tests
 
 			await consumer.Consume(_consumeContext.Object);
 
-			_moderationRepository.Verify(c => c.SaveModerationResult(It.Is<ModerationResultDTO>(x =>
+			_moderationRepository.Verify(c => c.SaveModerationResult(It.Is<PostModerationResultDTO>(x =>
 				x.PostPendingId == message.Id &&
-				x.Status == StatusModerationEnum.Approved &&
+				x.Status == ModerationStatusEnum.Approved &&
 				x.RejectionReason == null), It.IsAny<CancellationToken>()), Times.Once);
 		}
 
@@ -70,7 +70,7 @@ namespace ModerationService.Tests
 			};
 
 			_messageLogic.Setup(c => c.HasMessage(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
-			_moderationLogic.Setup(c => c.IsApproved(message.Title, message.TextPost)).Returns(false);
+			_moderationLogic.Setup(c => c.IsPostApproved(message.Title, message.TextPost)).Returns(false);
 			_consumeContext.Setup(c => c.Message).Returns(message);
 			_consumeContext.Setup(c => c.MessageId).Returns(messageId);
             _unitOfWork.Setup(c => c.BeginTransactionAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
@@ -80,9 +80,9 @@ namespace ModerationService.Tests
 
 			await consumer.Consume(_consumeContext.Object);
             
-			_moderationRepository.Verify(c => c.SaveModerationResult(It.Is<ModerationResultDTO>(x =>
+			_moderationRepository.Verify(c => c.SaveModerationResult(It.Is<PostModerationResultDTO>(x =>
 				x.PostPendingId == message.Id &&
-				x.Status == StatusModerationEnum.Rejected &&
+				x.Status == ModerationStatusEnum.Rejected &&
 				x.RejectionReason != null), It.IsAny<CancellationToken>()), Times.Once);
 		}
 
@@ -104,7 +104,7 @@ namespace ModerationService.Tests
 			await consumer.Consume(_consumeContext.Object);
 
 			_messageLogic.Verify(c => c.HasMessage(messageId, It.IsAny<CancellationToken>()), Times.Once);
-			_moderationLogic.Verify(c => c.IsApproved(message.Title, message.TextPost), Times.Once);
+			_moderationLogic.Verify(c => c.IsPostApproved(message.Title, message.TextPost), Times.Once);
 		}
 	}
 }

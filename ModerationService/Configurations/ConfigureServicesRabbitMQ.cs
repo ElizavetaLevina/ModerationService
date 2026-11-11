@@ -1,5 +1,6 @@
 ﻿using MassTransit;
 using ModerationService.BLL.Consumers;
+using Shared.Contracts.DTO;
 
 namespace ModerationService.Configurations
 {
@@ -26,7 +27,8 @@ namespace ModerationService.Configurations
 						x.Username(configuration["RabbitMQ:UserName"]);
 						x.Password(configuration["RabbitMQ:Password"]);
 					});
-                    
+                    cfg.Message<PostSubmittedForModeration>(x => x.SetEntityName("PostSubmittedForModeration"));
+    				cfg.Message<PostModeratedEvent>(x => x.SetEntityName("PostModeratedEvent"));
 					cfg.ConfigureEndpoints(context);
 				});
 			})

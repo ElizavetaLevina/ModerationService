@@ -4,7 +4,7 @@ using ModerationService.DAL.Data;
 
 namespace ModerationService.DAL.Repositories
 {
-	public class ProcessedMessageRepository(ConnectionProvider dbContext, IUnitOfWork unitOfWork) : IProcessedMessageRepository
+	public class PostProcessedMessageRepository(ConnectionProvider dbContext, IUnitOfWork unitOfWork) : IPostProcessedMessageRepository
 	{
         private readonly ConnectionProvider _dbContext = dbContext;
         private readonly IUnitOfWork _unitOfWork = unitOfWork;

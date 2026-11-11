@@ -5,14 +5,14 @@ namespace ModerationService.BLL.Interfaces
 	/// <summary>
 	/// Репозиторий для работы с результатами модерации
 	/// </summary>
-	public interface IModerationResultsRepository
+	public interface IPostModerationResultsRepository
 	{
 		/// <summary>
 		/// Получение списка результатов модераций
 		/// </summary>
 		/// <param name="token">Токен отмены</param>
 		/// <returns>Список результатов</returns>
-		Task<List<ModerationResultDTO>> GetModerationResultsBatch(CancellationToken token = default);
+		Task<List<PostModerationResultDTO>> GetModerationResultsBatch(CancellationToken token = default);
 
 		/// <summary>
 		/// Сохранение результата модерации
@@ -20,7 +20,7 @@ namespace ModerationService.BLL.Interfaces
 		/// <param name="postSubmitted">Отмодерированный пост</param>
 		/// <param name="token">Токен отмены</param>
 		/// <returns>Задача сохранения</returns>
-		Task SaveModerationResult(ModerationResultDTO postSubmitted, CancellationToken token = default);
+		Task SaveModerationResult(PostModerationResultDTO postSubmitted, CancellationToken token = default);
 
 		/// <summary>
 		/// Удаление результатов модерации

@@ -2,9 +2,9 @@ using ModerationService.BLL.Interfaces;
 
 namespace ModerationService.BLL.Logics
 {
-	public class ProcessedMessageLogic(IProcessedMessageRepository messageRepository) : IProcessedMessageLogic
+	public class PostProcessedMessageLogic(IPostProcessedMessageRepository messageRepository) : IPostProcessedMessageLogic
 	{
-		private readonly IProcessedMessageRepository _messageRepository = messageRepository;
+		private readonly IPostProcessedMessageRepository _messageRepository = messageRepository;
         
 		public async Task AddMessage(Guid messageId, CancellationToken token = default)
 		{

@@ -5,10 +5,15 @@ namespace ModerationService.BLL.Logics
 {
 	public class ModerationLogic : IModerationLogic
 	{
-		public bool IsApproved(string title, string textPost)
+		public bool IsPostApproved(string title, string textPost)
 		{
 			var fullText = $"{title} {textPost}";
 			return !Pacifier.Instance.Contains(fullText);
+		}
+
+		public bool IsCommentApproved(string content)
+		{
+            return !Pacifier.Instance.Contains(content);
 		}
 	}
 }

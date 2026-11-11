@@ -1,0 +1,1 @@
+alter table moderation_results rename to post_moderation_results;

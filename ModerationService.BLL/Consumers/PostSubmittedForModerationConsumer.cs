@@ -12,17 +12,17 @@ namespace ModerationService.BLL.Consumers
     /// Реализует логику автоматической модерации и сохранения результата в базу данных
     /// </summary>
     public class PostSubmittedForModerationConsumer(
-        IModerationResultsRepository moderationResultsRepository,
+        IPostModerationResultsRepository moderationResultsRepository,
         IModerationLogic moderationLogic,
         IUnitOfWork unitOfWork,
-        IProcessedMessageLogic messageLogic,
+        IPostProcessedMessageLogic messageLogic,
         ILogger<PostSubmittedForModerationConsumer> logger
     ) : IConsumer<PostSubmittedForModeration>
     {
-        private readonly IModerationResultsRepository _moderationResultsRepository = moderationResultsRepository;
+        private readonly IPostModerationResultsRepository _moderationResultsRepository = moderationResultsRepository;
         private readonly IModerationLogic _moderationLogic = moderationLogic;
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
-        private readonly IProcessedMessageLogic _messageLogic = messageLogic;
+        private readonly IPostProcessedMessageLogic _messageLogic = messageLogic;
         private readonly ILogger<PostSubmittedForModerationConsumer> _logger = logger;		
 
         /// <summary>
@@ -47,12 +47,12 @@ namespace ModerationService.BLL.Consumers
                 return;
             }
             
-            var isApproved = _moderationLogic.IsApproved(message.Title, message.TextPost);
+            var isApproved = _moderationLogic.IsPostApproved(message.Title, message.TextPost);
 
-            var moderationResult = new ModerationResultDTO
+            var moderationResult = new PostModerationResultDTO
             {
                 PostPendingId = message.Id,
-                Status = isApproved ? StatusModerationEnum.Approved : StatusModerationEnum.Rejected,
+                Status = isApproved ? ModerationStatusEnum.Approved : ModerationStatusEnum.Rejected,
                 RejectionReason = isApproved ? null : "Пост содержит нецензурную лексику",
             };
 

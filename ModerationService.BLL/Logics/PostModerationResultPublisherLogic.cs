@@ -13,12 +13,12 @@ namespace ModerationService.BLL.Logics
 	/// <param name="publishEndpoint">Endpoint для публикации сообщений в RabbitMQ</param>
 	/// <param name="unitOfWork">Unit of Work для управления транзакциями</param>
 	/// <param name="logger">Логгер</param>
-	public class ModerationResultPublisherLogic(IModerationResultsRepository moderationResultsRepository, IPublishEndpoint publishEndpoint, IUnitOfWork unitOfWork, ILogger<IModerationResultPublisherLogic> logger) : IModerationResultPublisherLogic
+	public class PostModerationResultPublisherLogic(IPostModerationResultsRepository moderationResultsRepository, IPublishEndpoint publishEndpoint, IUnitOfWork unitOfWork, ILogger<IPostModerationResultPublisherLogic> logger) : IPostModerationResultPublisherLogic
 	{
-		private readonly IModerationResultsRepository _moderationResultsRepository = moderationResultsRepository;
+		private readonly IPostModerationResultsRepository _moderationResultsRepository = moderationResultsRepository;
 		private readonly IPublishEndpoint _publishEndpoint = publishEndpoint;
 		private readonly IUnitOfWork _unitOfWork = unitOfWork;
-		private readonly ILogger<IModerationResultPublisherLogic> _logger = logger;
+		private readonly ILogger<IPostModerationResultPublisherLogic> _logger = logger;
 
 		public async Task<int> PublishMessage(CancellationToken token = default)
 		{

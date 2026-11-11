@@ -29,7 +29,7 @@ namespace ModerationService.HostedServices
                 try
 				{
 					using var scope = _serviceProvider.CreateScope();
-					var logic = scope.ServiceProvider.GetRequiredService<IProcessedMessageLogic>();
+					var logic = scope.ServiceProvider.GetRequiredService<IPostProcessedMessageLogic>();
 					var deleteBefore = DateTime.UtcNow.AddDays(-_options.Value.RetentionDays);
 
 					await logic.DeleteMessages(deleteBefore, token);

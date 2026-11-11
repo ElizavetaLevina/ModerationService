@@ -11,11 +11,11 @@ namespace ModerationService.HostedServices
 	/// <param name="serviceProvider">Провайдер сервисов для создания scope</param>
 	/// <param name="options">Настройки задержки между итерациями</param>
 	/// <param name="logger">Логгер</param>
-	public class ModerationResultPublisherService(IServiceProvider serviceProvider, IOptions<ModerationResultPublisherOptions> options, ILogger<ModerationResultPublisherService> logger) : BackgroundService
+	public class PostModerationResultPublisherService(IServiceProvider serviceProvider, IOptions<PostModerationResultPublisherOptions> options, ILogger<PostModerationResultPublisherService> logger) : BackgroundService
 	{
 		private readonly IServiceProvider _serviceProvider = serviceProvider;
-		private readonly IOptions<ModerationResultPublisherOptions> _options = options;
-		private readonly ILogger<ModerationResultPublisherService> _logger = logger;
+		private readonly IOptions<PostModerationResultPublisherOptions> _options = options;
+		private readonly ILogger<PostModerationResultPublisherService> _logger = logger;
 
 		/// <summary>
 		/// Основной цикл фонового процесса. Получает батч результатов модерации, кроме тех кто со статусом Failed и отправляет их обратно в BackendService.
@@ -30,7 +30,7 @@ namespace ModerationService.HostedServices
 				try
 				{
 					using var scope = _serviceProvider.CreateScope();
-					var logic = scope.ServiceProvider.GetRequiredService<IModerationResultPublisherLogic>();
+					var logic = scope.ServiceProvider.GetRequiredService<IPostModerationResultPublisherLogic>();
 
 					var count = await logic.PublishMessage(token);
 

@@ -11,6 +11,13 @@
 		/// <param name="title">Заголовок</param>
 		/// <param name="textPost">Контент</param>
 		/// <returns>Результат проверки</returns>
-		bool IsApproved(string title, string textPost);
+		bool IsPostApproved(string title, string textPost);
+
+        /// <summary>
+        /// Проверяет, одобрен ли комментарий (не содержит нецензурной лексики)
+        /// </summary>
+        /// <param name="content">Комментарий</param>
+        /// <returns>Результат проверки</returns>
+		bool IsCommentApproved(string content);
 	}
 }
