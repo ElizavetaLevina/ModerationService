@@ -22,10 +22,10 @@ namespace ModerationService.BLL.Interfaces
 		/// <summary>
 		/// Сохранение результата модерации
 		/// </summary>
-		/// <param name="postSubmitted">Отмодерированный пост</param>
+		/// <param name="comment">Отмодерированный комментарий</param>
 		/// <param name="token">Токен отмены</param>
-		/// <returns>Задача сохранения</returns>
-		Task SaveModerationResult(CommentModerationResultDTO postSubmitted, CancellationToken token = default);
+		/// <returns>Количество сохранённых строк</returns>
+		Task<int> SaveModerationResult(CommentModerationResultDTO comment, CancellationToken token = default);
 
         /// <summary>
         /// Обновляет статус сообщения на отправлен
@@ -45,12 +45,12 @@ namespace ModerationService.BLL.Interfaces
 		Task<int> DeleteModerationResults(DateTimeOffset deleteBefore, CancellationToken token = default);
 
         /// <summary>
-        /// Увеличивает счетчик попыток отправления результата модерации
+        /// Увеличивает счетчик попыток отправления результатов модерации
         /// </summary>
-        /// <param name="moderationResultId">Идентификаторы результата модерации</param>
+        /// <param name="moderationResultIds">Идентификаторы результатов модерации</param>
         /// <param name="maxRetries">Максимальное количество повторов</param>
         /// <param name="token">Токен отмены</param>
         /// <returns>Задача инкремента</returns>
-		Task IncrementRetryCount(int moderationResultId, int maxRetries = 5, CancellationToken token = default);
+		Task IncrementRetryCount(IReadOnlyCollection<Guid> moderationResultIds, int maxRetries = 5, CancellationToken token = default);
 	}
 }

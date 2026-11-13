@@ -27,6 +27,7 @@ namespace ModerationService.Configurations
             services.AddHostedService<ProcessedMessagesCleanupService>();
             services.AddHostedService<ErrorQueueMonitorService>();
             services.AddHostedService<ModerationConsumerService>();
+            services.AddHostedService<CommentModerationResultsPublisherService>();
 
 			// Репозитории
 			services.AddScoped<IPostModerationResultsRepository, PostModerationResultsRepository>();
@@ -45,6 +46,10 @@ namespace ModerationService.Configurations
             services.Configure<ProcessedMessagesCleanupOptions>(configuration.GetSection(ProcessedMessagesCleanupOptions.SectionName));
             services.Configure<ErrorQueueMonitorOptions>(configuration.GetSection(ErrorQueueMonitorOptions.SectionName));
             services.Configure<TopicsOptions>(configuration.GetSection(TopicsOptions.SectionName));
+            services.Configure<CommentModerationConsumerOptions>(
+	            configuration.GetSection(CommentModerationConsumerOptions.SectionName));
+            services.Configure<CommentModerationResultsPublisherOptions>(
+	            configuration.GetSection(CommentModerationResultsPublisherOptions.SectionName));
 		}
 	}
 }
