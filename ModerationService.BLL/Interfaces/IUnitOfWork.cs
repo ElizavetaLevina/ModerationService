@@ -5,7 +5,7 @@ namespace ModerationService.BLL.Interfaces
 	/// <summary>
 	/// Unit of Work для управления транзакциями и координации работы репозиториев
 	/// </summary>
-	public interface IUnitOfWork : IDisposable
+	public interface IUnitOfWork : IAsyncDisposable
 	{
 		/// <summary>
 		/// Транзакция
@@ -24,10 +24,10 @@ namespace ModerationService.BLL.Interfaces
 		Task BeginTransactionAsync(CancellationToken token = default);
 
 		/// <summary>
-		/// Сохраняет все изменения в рамках одной транзакции
+		/// Фиксирует текущую транзакцию
 		/// </summary>
 		/// <param name="token">Токен отмены</param>
-		Task SaveChangesAsync(CancellationToken token = default);
+		Task CommitAsync(CancellationToken token = default);
 
 		/// <summary>
 		/// Откатывает транзакцию

@@ -14,18 +14,18 @@ namespace ModerationService.DAL.Repositories
         
 		public async Task<List<CommentModerationResultDTO>> GetModerationResultsBatch(CancellationToken token = default)
 		{
-			const string sql = @"select 
-					id,
-					message_id
-					comment_id,
-					status,
-					retry_count,
-					rejection_reason,
-					moderated_at
-				from comment_moderation_results
-				where status in (@approve, @reject)
-				order by id
-				limit @batch_size";
+			const string sql = @"
+				update comment_moderation_results 
+				set message_status = @processing
+				where id in (
+					select id 
+					from comment_moderation_results
+					where message_status = @pending
+					order by id
+					limit @batch_size
+					for update skip locked
+				)			
+				returning id, message_id, comment_id, status, rejection_reason, moderated_at";
                 
 			await using var connection = _connectionProvider.CreateConnection();
 
@@ -33,8 +33,8 @@ namespace ModerationService.DAL.Repositories
 				sql,
 				new
 				{
-					approve = ModerationStatusEnum.Approved,
-					reject = ModerationStatusEnum.Rejected,
+                    processing = MessageStatusEnum.Processing,
+					pending = MessageStatusEnum.Pending,
 					batch_size = BatchSize
 				},
 				cancellationToken: token))).AsList();
@@ -56,20 +56,22 @@ namespace ModerationService.DAL.Repositories
 				cancellationToken: token));
 		}
 
-		public async Task SaveModerationResult(CommentModerationResultDTO comment, CancellationToken token = default)
+		public async Task<int> SaveModerationResult(CommentModerationResultDTO comment, CancellationToken token = default)
 		{
-			const string sql = @"insert into comment_moderation_results (message_id, comment_id, status, rejection_reason)
-				values (@message_id, @comment_id, @status, @rejection_reason)";
+			const string sql = @"insert into comment_moderation_results (message_id, comment_id, status, message_status, rejection_reason)
+				values (@message_id, @comment_id, @status, @message_status, @rejection_reason)
+				on conflict (message_id) do nothing;";
 
 			await using var connection = _connectionProvider.CreateConnection();
 
-			await connection.ExecuteAsync(new CommandDefinition(
+			return await connection.ExecuteAsync(new CommandDefinition(
 				sql,
 				new
 				{
 					message_id = comment.MessageId,
 					comment_id = comment.CommentId,
 					status = comment.Status,
+                    message_status = MessageStatusEnum.Pending,
 					rejection_reason = comment.RejectionReason
 				},
 				cancellationToken: token));
@@ -95,29 +97,34 @@ namespace ModerationService.DAL.Repositories
 		public async Task<int> DeleteModerationResults(DateTimeOffset deleteBefore, CancellationToken token = default)
 		{
 			const string sql = @"delete from comment_moderation_results
-				where moderated_at < @delete_before";
+				where moderated_at < @delete_before and message_status in (@sent, @failed)";
 
 			await using var connection = _connectionProvider.CreateConnection();
 
 			return await connection.ExecuteAsync(new CommandDefinition(
 				sql, 
-				new { delete_before = deleteBefore },
+				new
+				{
+					delete_before = deleteBefore,
+                    sent = MessageStatusEnum.Sent,
+                    failed = MessageStatusEnum.Failed
+				},
 				cancellationToken: token));
 		}
 
-		public async Task IncrementRetryCount(int moderationResultId, int maxRetries = 5, CancellationToken token = default)
+		public async Task IncrementRetryCount(IReadOnlyCollection<Guid> messageIds, int maxRetries = 5, CancellationToken token = default)
 		{
 			var connection = _unitOfWork.Connection ?? throw new InvalidOperationException("Соединение не инициализировано");
 
 			const string sql = @"update comment_moderation_results 
 				set 
 					retry_count = retry_count + 1, 
-					message_status = case when retry_count + 1 >= @max_retries then @failed else status end
-				where id = @id";
+					message_status = case when retry_count + 1 >= @max_retries then @failed else message_status end
+				where message_id = any(@message_ids)";
 
 			await connection.ExecuteAsync(new CommandDefinition(
 				sql,
-				new { max_retries = maxRetries, failed = MessageStatusEnum.Failed, id = moderationResultId },
+				new { max_retries = maxRetries, failed = MessageStatusEnum.Failed, message_ids = messageIds.ToList() },
 				cancellationToken: token,
 				transaction: _unitOfWork.Transaction));
 		}

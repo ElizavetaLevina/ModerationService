@@ -47,8 +47,8 @@ namespace ModerationService.Tests
 			_consumeContext.Setup(c => c.MessageId).Returns(messageId);
 			_unitOfWork.Setup(c => c.BeginTransactionAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 			_messageLogic.Setup(c => c.AddMessage(messageId, It.IsAny<CancellationToken>()))
-				.Returns(Task.CompletedTask);
-			_unitOfWork.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+				.Returns(Task.FromResult(1));
+			_unitOfWork.Setup(c => c.CommitAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
 			await consumer.Consume(_consumeContext.Object);
 
@@ -75,8 +75,8 @@ namespace ModerationService.Tests
 			_consumeContext.Setup(c => c.MessageId).Returns(messageId);
             _unitOfWork.Setup(c => c.BeginTransactionAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 			_messageLogic.Setup(c => c.AddMessage(messageId, It.IsAny<CancellationToken>()))
-				.Returns(Task.CompletedTask);
-			_unitOfWork.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+				.Returns(Task.FromResult(1));
+			_unitOfWork.Setup(c => c.CommitAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
 			await consumer.Consume(_consumeContext.Object);
             

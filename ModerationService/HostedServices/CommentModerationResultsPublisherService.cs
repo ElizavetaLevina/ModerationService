@@ -28,6 +28,8 @@ namespace ModerationService.HostedServices
 
 					if (count == 0)
 						await Task.Delay(TimeSpan.FromSeconds(_optionsPublisher.Value.DelaySeconds), token);
+					else
+                    	_logger.LogInformation("Опубликовано {Count} комментариев", count);
 						
 				}
 				catch (OperationCanceledException) when (token.IsCancellationRequested)
@@ -37,7 +39,7 @@ namespace ModerationService.HostedServices
 				catch (Exception ex)
 				{
 					_logger.LogError(ex, "Ошибка в фоновом процессе публикации");
-					await Task.Delay(TimeSpan.FromSeconds(_optionsPublisher.Value.DelaySeconds), token);
+					await Task.Delay(TimeSpan.FromSeconds(_optionsPublisher.Value.DelaySeconds));
 				}
 			}
 		}

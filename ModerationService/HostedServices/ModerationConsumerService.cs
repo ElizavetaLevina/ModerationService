@@ -2,6 +2,7 @@ using Confluent.Kafka;
 using Microsoft.Extensions.Options;
 using ModerationService.BLL.Interfaces;
 using ModerationService.Options;
+using System.Text.Json;
 
 namespace ModerationService.HostedServices
 {
@@ -47,11 +48,16 @@ namespace ModerationService.HostedServices
 		            {
 			            break;
 		            }
+					catch (JsonException ex)
+					{
+						_logger.LogError(ex, "Ошибка дессериализации, сообщение пропускается");
+						_consumer.Commit();
+					}
 		            catch (Exception ex)
 		            {
 			            var messageId = consumeResult?.Message?.Key ?? "unknown";
 			            _logger.LogError(ex, "Ошибка при обработке сообщения {MessageKey}", messageId);
-			            await Task.Delay(TimeSpan.FromSeconds(_optionsConsumer.Value.DelaySeconds), token);
+			            await Task.Delay(TimeSpan.FromSeconds(_optionsConsumer.Value.DelaySeconds));
 		            }
 	            }
             }

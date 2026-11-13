@@ -60,13 +60,20 @@ namespace ModerationService.BLL.Consumers
 
             try
             {
-                await _moderationResultsRepository.SaveModerationResult(moderationResult);
-                await _messageLogic.AddMessage(context.MessageId.Value);
-	            await _unitOfWork.SaveChangesAsync(context.CancellationToken);
+                await _moderationResultsRepository.SaveModerationResult(moderationResult, context.CancellationToken);
+                var countSaved = await _messageLogic.AddMessage(context.MessageId.Value, context.CancellationToken);
+                if (countSaved > 0)
+	            	await _unitOfWork.CommitAsync(context.CancellationToken);
+                else
+                {
+	                await _unitOfWork.RollbackAsync(context.CancellationToken);
+                    _logger.LogInformation("Сообщение {MessageId} уже было обработано", context.MessageId);
+                }
             }
-            catch
+            catch (Exception ex)
             {
                 await _unitOfWork.RollbackAsync(context.CancellationToken);
+                _logger.LogError(ex, "Ошибка при обработки сообщения {MessageId}", context.MessageId);
                 throw;
             }
         }

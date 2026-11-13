@@ -6,19 +6,19 @@ namespace ModerationService.BLL.Logics
 	{
 		private readonly IPostProcessedMessageRepository _messageRepository = messageRepository;
         
-		public async Task AddMessage(Guid messageId, CancellationToken token = default)
+		public Task<int> AddMessage(Guid messageId, CancellationToken token = default)
 		{
-			await _messageRepository.AddMessage(messageId, token);
+			return _messageRepository.AddMessage(messageId, token);
 		}
 
-		public async Task<bool> HasMessage(Guid messageId, CancellationToken token = default)
+		public Task<bool> HasMessage(Guid messageId, CancellationToken token = default)
 		{
-			return await _messageRepository.HasMessage(messageId, token);
+			return _messageRepository.HasMessage(messageId, token);
 		}
 
-		public async Task DeleteMessages(DateTime deleteBefore, CancellationToken token = default)
+		public Task DeleteMessages(DateTime deleteBefore, CancellationToken token = default)
 		{
-			await _messageRepository.DeleteMessages(deleteBefore, token);
+			return _messageRepository.DeleteMessages(deleteBefore, token);
 		}
 	}
 }

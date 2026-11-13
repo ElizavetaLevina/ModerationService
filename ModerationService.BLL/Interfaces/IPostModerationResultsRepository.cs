@@ -17,10 +17,10 @@ namespace ModerationService.BLL.Interfaces
 		/// <summary>
 		/// Сохранение результата модерации
 		/// </summary>
-		/// <param name="postSubmitted">Отмодерированный пост</param>
+		/// <param name="post">Отмодерированный пост</param>
 		/// <param name="token">Токен отмены</param>
 		/// <returns>Задача сохранения</returns>
-		Task SaveModerationResult(PostModerationResultDTO postSubmitted, CancellationToken token = default);
+		Task SaveModerationResult(PostModerationResultDTO post, CancellationToken token = default);
 
 		/// <summary>
 		/// Удаление результатов модерации

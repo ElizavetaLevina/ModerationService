@@ -1,22 +1,24 @@
 using Dapper;
 using ModerationService.BLL.Interfaces;
 using ModerationService.DAL.Data;
+using Shared.Contracts.Enum;
 
 namespace ModerationService.DAL.Repositories
 {
-	public class PostProcessedMessageRepository(ConnectionProvider dbContext, IUnitOfWork unitOfWork) : IPostProcessedMessageRepository
+	public class PostProcessedMessageRepository(ConnectionProvider connectionProvider, IUnitOfWork unitOfWork) : IPostProcessedMessageRepository
 	{
-        private readonly ConnectionProvider _dbContext = dbContext;
+        private readonly ConnectionProvider _connectionProvider = connectionProvider;
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
         
-		public async Task AddMessage(Guid messageId, CancellationToken token = default)
+		public async Task<int> AddMessage(Guid messageId, CancellationToken token = default)
 		{
 			var connection = _unitOfWork.Connection ?? throw new InvalidOperationException("Соединение не инициализировано");
 			const string sql = @"
-				insert into processed_messages 
-				values(@message_id, @processed_at)";
+				insert into processed_messages (message_id, processed_at)
+				values(@message_id, @processed_at)
+				on conflict (message_id) do nothing";
             
-			await connection.ExecuteAsync(new CommandDefinition(sql,
+			return await connection.ExecuteAsync(new CommandDefinition(sql,
 				new { message_id = messageId, processed_at = DateTime.UtcNow }, transaction: _unitOfWork.Transaction, cancellationToken: token));
 		}
 
@@ -27,7 +29,7 @@ namespace ModerationService.DAL.Repositories
 					select 1 from processed_messages
 					where message_id = @message_id)";
 
-			using var connection = _dbContext.CreateConnection();
+			await using var connection = _connectionProvider.CreateConnection();
             
 			return await connection.ExecuteScalarAsync<bool>(new CommandDefinition(sql, new { message_id = messageId },
 				cancellationToken: token));
@@ -39,8 +41,14 @@ namespace ModerationService.DAL.Repositories
 				delete from processed_messages
 				where processed_at < @delete_before";
 
-			using var connection = _dbContext.CreateConnection();
-			await connection.ExecuteAsync(new CommandDefinition(sql, new { delete_before = deleteBefore }, cancellationToken: token));
+			await using var connection = _connectionProvider.CreateConnection();
+			await connection.ExecuteAsync(new CommandDefinition(
+				sql, 
+				new
+				{
+					delete_before = deleteBefore
+				}, 
+				cancellationToken: token));
 		}
 	}
 }

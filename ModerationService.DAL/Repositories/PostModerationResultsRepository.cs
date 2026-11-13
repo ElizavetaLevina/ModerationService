@@ -9,49 +9,57 @@ namespace ModerationService.DAL.Repositories
 	/// <summary>
 	/// Реализация репозитория для работы с результатами модерации
 	/// </summary>
-	/// <param name="dbContext">Контекст базы данных</param>
+	/// <param name="connectionProvider">Провайдер соединения</param>
 	/// <param name="unitOfWork">Unit of Work для предоставления соедниенения с бд и управления транзакциями</param>
-	public class PostModerationResultsRepository(ConnectionProvider dbContext, IUnitOfWork unitOfWork) : IPostModerationResultsRepository
+	public class PostModerationResultsRepository(ConnectionProvider connectionProvider, IUnitOfWork unitOfWork) : IPostModerationResultsRepository
 	{
-		private readonly ConnectionProvider _dbContext = dbContext;
+		private readonly ConnectionProvider _connectionProvider = connectionProvider;
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
         private const int BatchSize = 50;
 
 		public async Task<List<PostModerationResultDTO>> GetModerationResultsBatch(CancellationToken token = default)
 		{
 			const string sql = @"
-				select 
-					id, 
-					post_pending_id, 
-					status, 
-					rejection_reason, 
-					date_moderate 
-				from post_moderation_results
-				where message_status = @pending
-				limit @batch_size";
+				update post_moderation_results
+				set message_status = @processing
+				where id in (
+					select id
+					from post_moderation_results
+					where message_status = @pending
+					order by id
+					limit @batch_size
+					for update skip locked
+				)
+				returning id, post_pending_id, status, rejection_reason, date_moderate";
 
-			await using var connection = _dbContext.CreateConnection();
+			await using var connection = _connectionProvider.CreateConnection();
 
 			return (await connection.QueryAsync<PostModerationResultDTO>(new CommandDefinition(
 				sql, 
-				new { failed = MessageStatusEnum.Pending, batch_size = BatchSize}, 
+				new
+				{
+					processing = MessageStatusEnum.Processing, 
+					pending = MessageStatusEnum.Pending, 
+					batch_size = BatchSize
+				}, 
 				cancellationToken: token))).AsList();
 		}
 
-		public async Task SaveModerationResult(PostModerationResultDTO postSubmitted, CancellationToken token = default)
+		public async Task SaveModerationResult(PostModerationResultDTO post, CancellationToken token = default)
 		{
 			var connection = _unitOfWork.Connection ?? throw new InvalidOperationException("Соединение не инициализировано");
 			const string sql = @"
-				insert into post_moderation_results (post_pending_id, status, rejection_reason) 
-				values (@post_pending_id, @status, @rejection_reason)";
+				insert into post_moderation_results (post_pending_id, status, message_status, rejection_reason) 
+				values (@post_pending_id, @status, @message_status, @rejection_reason)";
 
 			await connection.ExecuteAsync(new CommandDefinition(
 				sql, 
 				new
 				{
-					post_pending_id = postSubmitted.PostPendingId, 
-					status = postSubmitted.Status, 
-					rejection_reason = postSubmitted.RejectionReason
+					post_pending_id = post.PostPendingId, 
+					status = post.Status,
+                    message_status = MessageStatusEnum.Pending,
+					rejection_reason = post.RejectionReason
 				}, 
                 transaction: _unitOfWork.Transaction,
 				cancellationToken: token));
@@ -62,12 +70,12 @@ namespace ModerationService.DAL.Repositories
 			var connection = _unitOfWork.Connection ?? throw new InvalidOperationException("Соединение не инициализировано");
 			const string sql = @"
 				delete from post_moderation_results
-				where id = any(@id)
+				where id = any(@ids)
 				returning id";
 
 			return (await connection.QueryAsync<int>(new CommandDefinition(
 				sql, 
-				new { id = moderationResultIds.ToList() }, 
+				new { ids = moderationResultIds.ToList() }, 
                 transaction: _unitOfWork.Transaction,
 				cancellationToken: token))).AsList();
 		}
@@ -79,7 +87,7 @@ namespace ModerationService.DAL.Repositories
 				update post_moderation_results 
 				set 
 					retry_count = retry_count + 1,
-					message_status = case when retry_count + 1 >= @max_retries then @failed else status end
+					message_status = case when retry_count + 1 >= @max_retries then @failed else message_status end
 				where id = @id";
 
             await connection.ExecuteAsync(new CommandDefinition(

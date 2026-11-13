@@ -7,8 +7,8 @@ namespace ModerationService.BLL.Interfaces
 		/// </summary>
 		/// <param name="messageId">Идентификатор сообщения</param>
 		/// <param name="token">Токен отмены</param>
-		/// <returns>Задача добавлния</returns>
-		Task AddMessage(Guid messageId, CancellationToken token = default);
+		/// <returns>Количество сохранённых сообщений</returns>
+		Task<int> AddMessage(Guid messageId, CancellationToken token = default);
 
         /// <summary>
         /// Проверка, обработано ли сообщение

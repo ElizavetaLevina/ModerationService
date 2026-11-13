@@ -23,7 +23,7 @@ namespace ModerationService.Configurations
             services.AddHttpClient(); 
             
             //Фоновые сервисы
-			services.AddHostedService<PostModerationResultPublisherService>();
+			services.AddHostedService<PostModerationResultsPublisherService>();
             services.AddHostedService<ProcessedMessagesCleanupService>();
             services.AddHostedService<ErrorQueueMonitorService>();
             services.AddHostedService<ModerationConsumerService>();
@@ -36,13 +36,14 @@ namespace ModerationService.Configurations
 			services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 			// Бизнес-логика
-			services.AddScoped<IPostModerationResultPublisherLogic, PostModerationResultPublisherLogic>();
+			services.AddScoped<IPostModerationResultsPublisherLogic, PostModerationResultsPublisherLogic>();
 			services.AddScoped<IModerationLogic, ModerationLogic>();
 			services.AddScoped<IPostProcessedMessageLogic, PostProcessedMessageLogic>();
             services.AddScoped<ICommentModerationConsumerLogic, CommentModerationConsumerLogic>();
+            services.AddScoped<ICommentModerationResultsPublisherLogic, CommentModerationResultsPublisherLogic>();
 
             // Options
-            services.Configure<PostModerationResultPublisherOptions>(configuration.GetSection(PostModerationResultPublisherOptions.SectionName));
+            services.Configure<PostModerationResultsPublisherOptions>(configuration.GetSection(PostModerationResultsPublisherOptions.SectionName));
             services.Configure<ProcessedMessagesCleanupOptions>(configuration.GetSection(ProcessedMessagesCleanupOptions.SectionName));
             services.Configure<ErrorQueueMonitorOptions>(configuration.GetSection(ErrorQueueMonitorOptions.SectionName));
             services.Configure<TopicsOptions>(configuration.GetSection(TopicsOptions.SectionName));

@@ -59,6 +59,9 @@ namespace ModerationService.BLL.Logics
 
             var queueLength = _producer.Flush(TimeSpan.FromSeconds(DelaySeconds));
 
+            if (queueLength > 0)
+                _logger.LogWarning("{CountMessages} сообщений не получили подтверждение из Kafka", queueLength);
+
             await _unitOfWork.BeginTransactionAsync(token);
 
             try
@@ -66,7 +69,7 @@ namespace ModerationService.BLL.Logics
                 if (!failedIds.IsEmpty)
                     await _commentModerationResultsRepository.IncrementRetryCount(failedIds, token: token);
 
-                if (queueLength == 0 && !publishedIds.IsEmpty)
+                if (!publishedIds.IsEmpty)
                 {
                     var updatedIds = await _commentModerationResultsRepository.UpdateMessageStatusToSent(publishedIds, token);
 

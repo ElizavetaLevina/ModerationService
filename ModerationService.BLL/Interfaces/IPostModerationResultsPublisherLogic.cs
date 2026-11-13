@@ -3,10 +3,10 @@
 	/// <summary>
 	/// Логика публикации резлуьтатов модерации
 	/// </summary>
-	public interface IPostModerationResultPublisherLogic
+	public interface IPostModerationResultsPublisherLogic
 	{
 		/// <summary>
-		/// Отправка резлуьтатов модерации и их удаление
+		/// Отправка результатов модерации и их удаление
 		/// </summary>
 		/// <param name="token">Токен отмены</param>
 		/// <returns>Количество отправленных результатов модерации</returns>

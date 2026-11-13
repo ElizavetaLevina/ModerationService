@@ -1,4 +1,5 @@
 using Confluent.Kafka;
+using Microsoft.Extensions.Logging;
 using ModerationService.BLL.Interfaces;
 using ModerationService.Common.DTO;
 using Shared.Contracts.DTO;
@@ -9,16 +10,18 @@ namespace ModerationService.BLL.Logics
 {
     public class CommentModerationConsumerLogic(
         ICommentModerationResultsRepository commentModerationResultsRepository,
-        IModerationLogic moderationLogic
+        IModerationLogic moderationLogic,
+        ILogger<CommentModerationConsumerLogic> logger
     ) : ICommentModerationConsumerLogic
     {
         private readonly ICommentModerationResultsRepository _commentModerationResultsRepository = commentModerationResultsRepository;
         private readonly IModerationLogic _moderationLogic = moderationLogic;
+        private readonly ILogger<CommentModerationConsumerLogic> _logger = logger;
 
         public async Task CommentModerate(ConsumeResult<string, string> consumeResult, CancellationToken token = default)
         {
 	        var comment = JsonSerializer.Deserialize<CommentSubmittedForModeration>(consumeResult.Message.Value) 
-	                      ?? throw new InvalidOperationException("Сообщение из Kafka пустое");
+	                      ?? throw new JsonException("Сообщение из Kafka пустое");
 
 	        var hasMessage = await _commentModerationResultsRepository.HasMessage(comment.MessageId, token);
 
@@ -34,7 +37,10 @@ namespace ModerationService.BLL.Logics
 			        RejectionReason = isApproved ? null : "Пост содержит нецензурную лексику",
 		        };
 
-		        await _commentModerationResultsRepository.SaveModerationResult(moderationResult, token);
+		        var countSaved = await _commentModerationResultsRepository.SaveModerationResult(moderationResult, token);
+                
+                if (countSaved == 0) 
+                    _logger.LogInformation("Сообщение {MessageId} уже было обработано", comment.MessageId);
 	        }
         }
     }
